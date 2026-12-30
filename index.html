@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comidas para Misioneros</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.5; background: #f5f7fa; color: #1a1a1a; padding: 16px; max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; }
+    header h1 { font-size: 30px; color: #1e3a5f; }
+    header p { font-size: 18px; color: #555; margin-top: 6px; }
+    .instrucciones { background: #fff3cd; border-left: 5px solid #ffc107; padding: 16px; border-radius: 8px; margin-bottom: 20px; font-size: 18px; }
+    .selector { margin-bottom: 20px; }
+    .selector label { display: block; font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .selector select { width: 100%; padding: 16px; font-size: 20px; border-radius: 10px; border: 2px solid #d1d5db; }
+    .nav-mes { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+    .nav-mes button { padding: 14px 20px; font-size: 18px; font-weight: 600; border: none; border-radius: 10px; background: #2563eb; color: white; cursor: pointer; }
+    .nav-mes h2 { font-size: 24px; color: #1e3a5f; text-align: center; flex: 1; }
+    /* Encabezados de día */
+    .dias-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+    .dias-head div { text-align: center; font-weight: 700; color: #1e3a5f; padding: 8px 0; background: #1e3a5f; color: white; border-radius: 6px; font-size: 15px; }
+    /* Cuadrícula del calendario (zona capturada) */
+    #zona-captura { background: #fff; padding: 16px; border-radius: 12px; }
+    #zona-captura .titulo-captura { font-size: 22px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; text-align: center; }
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .dia { border-radius: 10px; padding: 10px 6px; min-height: 92px; text-align: center; border: 2px solid transparent; font-size: 15px; }
+    .dia .num { font-size: 20px; font-weight: 700; }
+    .dia .et { font-size: 13px; font-weight: 600; margin-top: 4px; }
+    .dia .fam { font-size: 13px; font-weight: 600; margin-top: 6px; }
+    .dia .tel { font-size: 12px; color: #475569; }
+    .libre { background: #d4edda; border-color: #28a745; cursor: pointer; }
+    .libre .et { color: #155724; }
+    .ocupado { background: #cce5ff; border-color: #007bff; }
+    .descanso { background: #f1f5f9; border: 2px dashed #cbd5e1; color: #64748b; }
+    .vacio { background: transparent; border: none; }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 18px 0; font-size: 16px; }
+    .leyenda .item { display: flex; align-items: center; gap: 8px; }
+    .cuadro { width: 22px; height: 22px; border-radius: 5px; border: 2px solid; }
+    .cuadro.l { background: #d4edda; border-color: #28a745; }
+    .cuadro.o { background: #cce5ff; border-color: #007bff; }
+    .cuadro.d { background: #f1f5f9; border-color: #6c757d; border-style: dashed; }
+    .form { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-top: 20px; }
+    .form h3 { font-size: 22px; color: #1e3a5f; margin-bottom: 14px; }
+    .form label { display: block; font-size: 18px; font-weight: 600; margin: 12px 0 6px; }
+    .form input { width: 100%; padding: 16px; font-size: 20px; border: 2px solid #ddd; border-radius: 10px; }
+    .form .botones { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .form button { width: 100%; padding: 18px; font-size: 20px; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; }
+    .form .ok { background: #28a745; color: white; }
+    .form .cancel { background: #6c757d; color: white; }
+    .msg { margin-top: 14px; font-size: 18px; font-weight: 600; text-align: center; }
+    .msg.exito { color: #155724; } .msg.error { color: #721c24; }
+    .oculto { display: none; }
+    .acciones-admin { margin-top: 20px; text-align: center; }
+    .acciones-admin button { padding: 16px 24px; font-size: 18px; font-weight: 700; border: none; border-radius: 10px; background: #1e3a5f; color: white; cursor: pointer; }
+    footer { text-align: center; margin-top: 28px; padding-top: 14px; border-top: 1px solid #ddd; color: #777; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍽️ Comidas para Misioneros</h1>
+    <p>Apizaco y Tlaxco · Elija su compañerismo, vea los días y anote a su familia.</p>
+  </header>
+
+  <div class="instrucciones">
+    Toque un día <strong>verde (LIBRE)</strong> para anotar a su familia. Los lunes los misioneros descansan.
+  </div>
+
+  <div class="selector">
+    <label for="sel-companerismo">1. Elija su compañerismo</label>
+    <select id="sel-companerismo" onchange="cambiarCompanerismo()"><option value="">Cargando...</option></select>
+  </div>
+
+  <div class="nav-mes">
+    <button onclick="cambiarMes(-1)">◀ Anterior</button>
+    <h2 id="titulo-mes">—</h2>
+    <button onclick="cambiarMes(1)">Siguiente ▶</button>
+  </div>
+
+  <div id="zona-captura">
+    <div class="titulo-captura" id="titulo-captura"></div>
+    <div class="dias-head">
+      <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+
+  <div class="leyenda">
+    <div class="item"><span class="cuadro l"></span> Libre: puede anotarse</div>
+    <div class="item"><span class="cuadro o"></span> Con familia</div>
+    <div class="item"><span class="cuadro d"></span> Lunes: descanso</div>
+  </div>
+
+  <div class="form oculto" id="form">
+    <h3>📝 Anotar familia para el <span id="fecha-sel"></span></h3>
+    <label for="familia">Nombre de la familia</label>
+    <input type="text" id="familia" placeholder="Ej: Familia Pérez">
+    <label for="telefono">Teléfono (10 dígitos)</label>
+    <input type="tel" id="telefono" placeholder="2411234567" maxlength="10" inputmode="numeric">
+    <div class="botones">
+      <button class="ok" onclick="anotar()">✅ Confirmar anotación</button>
+      <button class="cancel" onclick="cerrarForm()">Cancelar</button>
+    </div>
+    <p id="msg-form" class="msg"></p>
+  </div>
+
+  <div class="acciones-admin">
+    <button onclick="descargarImagen()">📷 Descargar imagen del calendario (para WhatsApp)</button>
+  </div>
+
+  <footer>Hecho con ❤️ para apoyar a los misioneros</footer>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzapQVqTZlrrVl0jEDhCUoBQLZaYCVnqYAx360xhFRsJspu8szVRP4vEqGPmDAW4bV4QQ/exec";
+    let companerismos = [], registros = [];
+    let hoy = new Date();
+    let anio = hoy.getFullYear(), mes = hoy.getMonth(); // 0-11
+    let companerismoSel = "";
+
+    const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+    function normFecha(v){
+      if(v==null||v==="") return "";
+      if(typeof v==="number"){ const d=new Date(Date.UTC(1899,11,30)+v*86400000); return d.toISOString().slice(0,10); }
+      let s=String(v);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d=new Date(s); if(!isNaN(d)) return d.toISOString().slice(0,10);
+      return s;
+    }
+    function pad(n){ return n<10?"0"+n:""+n; }
+    function iso(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
+
+    async function init(){
+      try{
+        const [c,r] = await Promise.all([
+          fetch(`${API_URL}?sheet=Companerismos&action=read`).then(x=>x.json()),
+          fetch(`${API_URL}?sheet=Registros&action=read`).then(x=>x.json())
+        ]);
+        companerismos = c; registros = r;
+        const sel = document.getElementById("sel-companerismo");
+        sel.innerHTML = companerismos.map(x=>`<option value="${x.Nombre}">${x.Nombre}</option>`).join("");
+        companerismoSel = sel.value || "";
+        render();
+      }catch(e){ document.getElementById("cal").innerHTML = "<p style='grid-column:1/8;text-align:center;color:#721c24'>Error cargando datos: "+e.message+"</p>"; }
+    }
+    function cambiarCompanerismo(){ companerismoSel = document.getElementById("sel-companerismo").value; render(); }
+    function cambiarMes(delta){ mes += delta; if(mes<0){mes=11;anio--;} if(mes>11){mes=0;anio++;} render(); }
+
+    function render(){
+      document.getElementById("titulo-mes").textContent = MESES[mes]+" "+anio;
+      document.getElementById("titulo-captura").textContent = MESES[mes]+" "+anio+" · "+(companerismoSel||"");
+      const map = {};
+      registros.forEach(r=>{
+        if(String(r.Companerismo)===String(companerismoSel) && r.Estado==="Activo"){ map[normFecha(r.Fecha)] = r; }
+      });
+      const primer = new Date(anio,mes,1);
+      const offset = (primer.getDay()+6)%7; // lunes=0
+      const total = new Date(anio,mes+1,0).getDate();
+      const cal = document.getElementById("cal");
+      let html = "";
+      for(let i=0;i<offset;i++) html += '<div class="dia vacio"></div>';
+      for(let d=1; d<=total; d++){
+        const fecha = iso(anio,mes,d);
+        const wd = (offset + d - 1) % 7; // 0=lun
+        const esLunes = wd===0;
+        const reg = map[fecha];
+        if(esLunes){
+          html += `<div class="dia descanso"><div class="num">${d}</div><div class="et">DESCANSO</div></div>`;
+        } else if(reg){
+          html += `<div class="dia ocupado"><div class="num">${d}</div><div class="fam">${reg.Familia||''}</div><div class="tel">${reg.Telefono||''}</div></div>`;
+        } else {
+          html += `<div class="dia libre" onclick="abrirForm('${fecha}')"><div class="num">${d}</div><div class="et">LIBRE</div></div>`;
+        }
+      }
+      cal.innerHTML = html;
+    }
+
+    function abrirForm(fecha){
+      document.getElementById("fecha-sel").textContent = fecha;
+      document.getElementById("familia").value = "";
+      document.getElementById("telefono").value = "";
+      document.getElementById("msg-form").textContent = "";
+      document.getElementById("msg-form").className = "msg";
+      document.getElementById("form").classList.remove("oculto");
+      document.getElementById("form").scrollIntoView({behavior:"smooth", block:"center"});
+    }
+    function cerrarForm(){ document.getElementById("form").classList.add("oculto"); }
+
+    async function anotar(){
+      const familia = document.getElementById("familia").value.trim();
+      const tel = document.getElementById("telefono").value.trim();
+      const fecha = document.getElementById("fecha-sel").textContent;
+      const m = document.getElementById("msg-form");
+      if(!familia){ m.textContent="❌ Escriba el nombre de la familia."; m.className="msg error"; return; }
+      if(!/^\d{10}$/.test(tel)){ m.textContent="❌ El teléfono debe tener 10 dígitos."; m.className="msg error"; return; }
+      const nuevoID = registros.length>0 ? Math.max(...registros.map(r=>Number(r.ID)||0))+1 : 1;
+      const payload = { ID:nuevoID, Companerismo:companerismoSel, Fecha:fecha, Familia:familia, Telefono:tel, Estado:"Activo" };
+      try{
+        const res = await fetch(`${API_URL}?sheet=Registros&action=append`, { method:"POST", headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+        const d = await res.json();
+        if(d.result==="success"){
+          m.textContent="✅ ¡Listo! "+familia+" quedó anotada para el "+fecha+"."; m.className="msg exito";
+          registros.push(payload); render();
+          setTimeout(cerrarForm, 3500);
+        } else throw new Error(d.error||"Error");
+      }catch(err){ m.textContent="❌ No se pudo guardar: "+err.message; m.className="msg error"; }
+    }
+
+    function descargarImagen(){
+      if(!companerismoSel){ alert("Elija un compañerismo primero."); return; }
+      const zona = document.getElementById("zona-captura");
+      html2canvas(zona, {backgroundColor:"#ffffff", scale:2}).then(canvas=>{
+        const a = document.createElement("a");
+        a.download = "calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
