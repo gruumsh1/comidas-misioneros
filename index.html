@@ -18,10 +18,8 @@
     .nav-mes { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
     .nav-mes button { padding: 14px 20px; font-size: 18px; font-weight: 600; border: none; border-radius: 10px; background: #2563eb; color: white; cursor: pointer; }
     .nav-mes h2 { font-size: 24px; color: #1e3a5f; text-align: center; flex: 1; }
-    /* Encabezados de día */
     .dias-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
-    .dias-head div { text-align: center; font-weight: 700; color: #1e3a5f; padding: 8px 0; background: #1e3a5f; color: white; border-radius: 6px; font-size: 15px; }
-    /* Cuadrícula del calendario (zona capturada) */
+    .dias-head div { text-align: center; font-weight: 700; padding: 8px 0; background: #1e3a5f; color: white; border-radius: 6px; font-size: 15px; }
     #zona-captura { background: #fff; padding: 16px; border-radius: 12px; }
     #zona-captura .titulo-captura { font-size: 22px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; text-align: center; }
     .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -115,105 +113,121 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzapQVqTZlrrVl0jEDhCUoBQLZaYCVnqYAx360xhFRsJspu8szVRP4vEqGPmDAW4bV4QQ/exec";
     let companerismos = [], registros = [];
     let hoy = new Date();
-    let anio = hoy.getFullYear(), mes = hoy.getMonth(); // 0-11
+    let anio = hoy.getFullYear(), mes = hoy.getMonth();
     let companerismoSel = "";
-
     const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
-    function normFecha(v){
-      if(v==null||v==="") return "";
-      if(typeof v==="number"){ const d=new Date(Date.UTC(1899,11,30)+v*86400000); return d.toISOString().slice(0,10); }
-      let s=String(v);
-      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const d=new Date(s); if(!isNaN(d)) return d.toISOString().slice(0,10);
-      return s;
-    }
     function pad(n){ return n<10?"0"+n:""+n; }
     function iso(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
+    function normFecha(v){
+      if(v==null||v==="") return "";
+      if(v instanceof Date) return iso(v.getFullYear(),v.getMonth(),v.getDate());
+      let s=String(v).trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m1=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m1) return m1[0];
+      const d=new Date(s); if(!isNaN(d)) return iso(d.getFullYear(),d.getMonth(),d.getDate());
+      return s;
+    }
+
+    // --- persistencia de estado en la URL ---
+    function leerEstado(){
+      const p=new URLSearchParams(location.search);
+      if(p.get('c')) companerismoSel=p.get('c');
+      if(p.get('a')) anio=parseInt(p.get('a'));
+      if(p.get('m')) mes=parseInt(p.get('m'));
+    }
+    function escribirEstado(){
+      const p=new URLSearchParams();
+      if(companerismoSel) p.set('c',companerismoSel);
+      p.set('a',anio); p.set('m',mes);
+      history.replaceState(null,'','?'+p.toString());
+    }
 
     async function init(){
+      leerEstado();
       try{
-        const [c,r] = await Promise.all([
+        const [c,r]=await Promise.all([
           fetch(`${API_URL}?sheet=Companerismos&action=read`).then(x=>x.json()),
           fetch(`${API_URL}?sheet=Registros&action=read`).then(x=>x.json())
         ]);
-        companerismos = c; registros = r;
-        const sel = document.getElementById("sel-companerismo");
-        sel.innerHTML = companerismos.map(x=>`<option value="${x.Nombre}">${x.Nombre}</option>`).join("");
-        companerismoSel = sel.value || "";
-        render();
-      }catch(e){ document.getElementById("cal").innerHTML = "<p style='grid-column:1/8;text-align:center;color:#721c24'>Error cargando datos: "+e.message+"</p>"; }
+        companerismos=c; registros=r;
+        const sel=document.getElementById("sel-companerismo");
+        sel.innerHTML=companerismos.map(x=>`<option value="${x.Nombre}">${x.Nombre}</option>`).join("");
+        if(companerismoSel && companerismos.some(x=>String(x.Nombre)===companerismoSel)) sel.value=companerismoSel;
+        else companerismoSel=sel.value||"";
+        render(); escribirEstado();
+      }catch(e){ document.getElementById("cal").innerHTML="<p style='grid-column:1/8;text-align:center;color:#721c24'>Error cargando datos: "+e.message+"</p>"; }
     }
-    function cambiarCompanerismo(){ companerismoSel = document.getElementById("sel-companerismo").value; render(); }
-    function cambiarMes(delta){ mes += delta; if(mes<0){mes=11;anio--;} if(mes>11){mes=0;anio++;} render(); }
+    function cambiarCompanerismo(){ companerismoSel=document.getElementById("sel-companerismo").value; render(); escribirEstado(); }
+    function cambiarMes(delta){ mes+=delta; if(mes<0){mes=11;anio--;} if(mes>11){mes=0;anio++;} render(); escribirEstado(); }
 
     function render(){
-      document.getElementById("titulo-mes").textContent = MESES[mes]+" "+anio;
-      document.getElementById("titulo-captura").textContent = MESES[mes]+" "+anio+" · "+(companerismoSel||"");
-      const map = {};
+      document.getElementById("titulo-mes").textContent=MESES[mes]+" "+anio;
+      document.getElementById("titulo-captura").textContent=MESES[mes]+" "+anio+" · "+(companerismoSel||"");
+      const map={};
       registros.forEach(r=>{
-        if(String(r.Companerismo)===String(companerismoSel) && r.Estado==="Activo"){ map[normFecha(r.Fecha)] = r; }
+        if(String(r.Companerismo)===String(companerismoSel) && String(r.Estado).trim()==="Activo"){ map[normFecha(r.Fecha)]=r; }
       });
-      const primer = new Date(anio,mes,1);
-      const offset = (primer.getDay()+6)%7; // lunes=0
-      const total = new Date(anio,mes+1,0).getDate();
-      const cal = document.getElementById("cal");
-      let html = "";
-      for(let i=0;i<offset;i++) html += '<div class="dia vacio"></div>';
-      for(let d=1; d<=total; d++){
-        const fecha = iso(anio,mes,d);
-        const wd = (offset + d - 1) % 7; // 0=lun
-        const esLunes = wd===0;
-        const reg = map[fecha];
+      const primer=new Date(anio,mes,1);
+      const offset=(primer.getDay()+6)%7;
+      const total=new Date(anio,mes+1,0).getDate();
+      const cal=document.getElementById("cal");
+      let html="";
+      for(let i=0;i<offset;i++) html+='<div class="dia vacio"></div>';
+      for(let d=1;d<=total;d++){
+        const fecha=iso(anio,mes,d);
+        const wd=(offset+d-1)%7;
+        const esLunes=wd===0;
+        const reg=map[fecha];
         if(esLunes){
-          html += `<div class="dia descanso"><div class="num">${d}</div><div class="et">DESCANSO</div></div>`;
+          html+=`<div class="dia descanso"><div class="num">${d}</div><div class="et">DESCANSO</div></div>`;
         } else if(reg){
-          html += `<div class="dia ocupado"><div class="num">${d}</div><div class="fam">${reg.Familia||''}</div><div class="tel">${reg.Telefono||''}</div></div>`;
+          html+=`<div class="dia ocupado"><div class="num">${d}</div><div class="fam">${reg.Familia||''}</div><div class="tel">${reg.Telefono||''}</div></div>`;
         } else {
-          html += `<div class="dia libre" onclick="abrirForm('${fecha}')"><div class="num">${d}</div><div class="et">LIBRE</div></div>`;
+          html+=`<div class="dia libre" onclick="abrirForm('${fecha}')"><div class="num">${d}</div><div class="et">LIBRE</div></div>`;
         }
       }
-      cal.innerHTML = html;
+      cal.innerHTML=html;
     }
 
     function abrirForm(fecha){
-      document.getElementById("fecha-sel").textContent = fecha;
-      document.getElementById("familia").value = "";
-      document.getElementById("telefono").value = "";
-      document.getElementById("msg-form").textContent = "";
-      document.getElementById("msg-form").className = "msg";
+      document.getElementById("fecha-sel").textContent=fecha;
+      document.getElementById("familia").value="";
+      document.getElementById("telefono").value="";
+      document.getElementById("msg-form").textContent="";
+      document.getElementById("msg-form").className="msg";
       document.getElementById("form").classList.remove("oculto");
       document.getElementById("form").scrollIntoView({behavior:"smooth", block:"center"});
     }
     function cerrarForm(){ document.getElementById("form").classList.add("oculto"); }
 
     async function anotar(){
-      const familia = document.getElementById("familia").value.trim();
-      const tel = document.getElementById("telefono").value.trim();
-      const fecha = document.getElementById("fecha-sel").textContent;
-      const m = document.getElementById("msg-form");
+      const familia=document.getElementById("familia").value.trim();
+      const tel=document.getElementById("telefono").value.trim();
+      const fecha=document.getElementById("fecha-sel").textContent;
+      const m=document.getElementById("msg-form");
       if(!familia){ m.textContent="❌ Escriba el nombre de la familia."; m.className="msg error"; return; }
       if(!/^\d{10}$/.test(tel)){ m.textContent="❌ El teléfono debe tener 10 dígitos."; m.className="msg error"; return; }
-      const nuevoID = registros.length>0 ? Math.max(...registros.map(r=>Number(r.ID)||0))+1 : 1;
-      const payload = { ID:nuevoID, Companerismo:companerismoSel, Fecha:fecha, Familia:familia, Telefono:tel, Estado:"Activo" };
+      const nuevoID=registros.length>0?Math.max(...registros.map(r=>Number(r.ID)||0))+1:1;
+      const payload={ID:nuevoID,Companerismo:companerismoSel,Fecha:fecha,Familia:familia,Telefono:tel,Estado:"Activo"};
       try{
-        const res = await fetch(`${API_URL}?sheet=Registros&action=append`, { method:"POST", headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
-        const d = await res.json();
+        const res=await fetch(`${API_URL}?sheet=Registros&action=append`,{method:"POST",headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+        const d=await res.json();
         if(d.result==="success"){
           m.textContent="✅ ¡Listo! "+familia+" quedó anotada para el "+fecha+"."; m.className="msg exito";
           registros.push(payload); render();
-          setTimeout(cerrarForm, 3500);
+          setTimeout(cerrarForm,3500);
         } else throw new Error(d.error||"Error");
       }catch(err){ m.textContent="❌ No se pudo guardar: "+err.message; m.className="msg error"; }
     }
 
     function descargarImagen(){
       if(!companerismoSel){ alert("Elija un compañerismo primero."); return; }
-      const zona = document.getElementById("zona-captura");
-      html2canvas(zona, {backgroundColor:"#ffffff", scale:2}).then(canvas=>{
-        const a = document.createElement("a");
-        a.download = "calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
-        a.href = canvas.toDataURL("image/png");
+      const zona=document.getElementById("zona-captura");
+      html2canvas(zona,{backgroundColor:"#ffffff",scale:2}).then(canvas=>{
+        const a=document.createElement("a");
+        a.download="calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
+        a.href=canvas.toDataURL("image/png");
         a.click();
       });
     }
