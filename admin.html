@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Comidas Misioneros</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      background: #f5f7fa;
+      color: #1a1a1a;
+      padding: 20px;
+    }
+    header {
+      background: #1e3a5f;
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 24px; }
+    header p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+
+    .seccion {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .seccion h2 {
+      font-size: 20px;
+      color: #1e3a5f;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    td input, td select {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-primario { background: #2563eb; color: white; }
+    .btn-primario:hover { background: #1d4ed8; }
+    .btn-secundario { background: #6b7280; color: white; }
+    .btn-secundario:hover { background: #4b5563; }
+    .btn-peligro { background: #dc2626; color: white; }
+    .btn-peligro:hover { background: #b91c1c; }
+
+    .acciones {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mensaje {
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 16px;
+      font-size: 14px;
+      display: none;
+    }
+    .mensaje.exito { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+    .mensaje.error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+
+    .cargando {
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚙️ Panel de Administración</h1>
+    <p>Comidas para Misioneros - Apizaco y Tlaxco</p>
+  </header>
+
+  <!-- SECCIÓN 1: COMPAÑERISMOS -->
+  <div class="seccion">
+    <h2>1. Compañerismos y Misioneros</h2>
+    <div id="tabla-companerismos" class="cargando">Cargando...</div>
+    <div class="acciones">
+      <button class="btn-primario" onclick="agregarFilaCompanerismo()">➕ Agregar Compañerismo</button>
+      <button class="btn-secundario" onclick="guardarCompanerismos()">💾 Guardar Cambios</button>
+    </div>
+    <div id="msg-companerismos" class="mensaje"></div>
+  </div>
+
+  <!-- SECCIÓN 2: REGISTROS DE COMIDAS -->
+  <div class="seccion">
+    <h2>2. Registros de Comidas</h2>
+    <div id="tabla-registros" class="cargando">Cargando...</div>
+    <div class="acciones">
+      <button class="btn-primario" onclick="agregarFilaRegistro()">➕ Agregar Registro</button>
+      <button class="btn-secundario" onclick="guardarRegistros()">💾 Guardar Cambios</button>
+    </div>
+    <div id="msg-registros" class="mensaje"></div>
+  </div>
+
+  <!-- SECCIÓN 3: DESCARGAR IMAGEN -->
+  <div class="seccion">
+    <h2>3. Descargar Calendario</h2>
+    <p style="margin-bottom: 12px;">Selecciona el compañerismo y descarga la imagen para enviar por WhatsApp:</p>
+    <select id="select-companerismo" style="padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #d1d5db;">
+      <option value="">Cargando...</option>
+    </select>
+    <div class="acciones">
+      <button class="btn-primario" onclick="descargarImagen()">📷 Descargar Imagen del Mes</button>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ PEGA AQUÍ TU URL DE APPS SCRIPT
+    const API_URL = https://script.google.com/macros/s/AKfycbzapQVqTZlrrVl0jEDhCUoBQLZaYCVnqYAx360xhFRsJspu8szVRP4vEqGPmDAW4bV4QQ/exec;
+
+    let companerismos = [];
+    let registros = [];
+
+    // Cargar datos al iniciar
+    window.onload = async function() {
+      await cargarCompanerismos();
+      await cargarRegistros();
+      actualizarSelectCompanerismos();
+    };
+
+    async function cargarCompanerismos() {
+      try {
+        const response = await fetch(`${API_URL}?sheet=Companerismos&action=read`);
+        companerismos = await response.json();
+        renderizarTablaCompanerismos();
+      } catch (error) {
+        mostrarMensaje('msg-companerismos', 'Error al cargar compañerismos: ' + error.message, 'error');
+      }
+    }
+
+    async function cargarRegistros() {
+      try {
+        const response = await fetch(`${API_URL}?sheet=Registros&action=read`);
+        registros = await response.json();
+        renderizarTablaRegistros();
+      } catch (error) {
+        mostrarMensaje('msg-registros', 'Error al cargar registros: ' + error.message, 'error');
+      }
+    }
+
+    function renderizarTablaCompanerismos() {
+      const contenedor = document.getElementById('tabla-companerismos');
+      if (companerismos.length === 0) {
+        contenedor.innerHTML = '<p>No hay compañerismos registrados.</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr>';
+      html += '<th>ID</th><th>Nombre</th><th>Misionero 1</th><th>Misionero 2</th><th>Misionero 3</th><th>Colonias</th><th>Teléfono</th><th>Acción</th>';
+      html += '</tr></thead><tbody>';
+
+      companerismos.forEach((c, index) => {
+        html += `<tr>
+          <td>${c.ID || ''}</td>
+          <td><input type="text" value="${c.Nombre || ''}" onchange="companerismos[${index}].Nombre = this.value"></td>
+          <td><input type="text" value="${c.Misionero1 || ''}" onchange="companerismos[${index}].Misionero1 = this.value"></td>
+          <td><input type="text" value="${c.Misionero2 || ''}" onchange="companerismos[${index}].Misionero2 = this.value"></td>
+          <td><input type="text" value="${c.Misionero3 || ''}" onchange="companerismos[${index}].Misionero3 = this.value"></td>
+          <td><input type="text" value="${c.Colonias || ''}" onchange="companerismos[${index}].Colonias = this.value"></td>
+          <td><input type="text" value="${c.Telefono || ''}" onchange="companerismos[${index}].Telefono = this.value"></td>
+          <td><button class="btn-peligro" onclick="eliminarCompanerismo(${index})">🗑️</button></td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      contenedor.innerHTML = html;
+    }
+
+    function renderizarTablaRegistros() {
+      const contenedor = document.getElementById('tabla-registros');
+      if (registros.length === 0) {
+        contenedor.innerHTML = '<p>No hay registros de comidas.</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr>';
+      html += '<th>ID</th><th>Compañerismo</th><th>Fecha</th><th>Familia</th><th>Teléfono</th><th>Estado</th><th>Acción</th>';
+      html += '</tr></thead><tbody>';
+
+      registros.forEach((r, index) => {
+        html += `<tr>
+          <td>${r.ID || ''}</td>
+          <td><input type="text" value="${r.Companerismo || ''}" onchange="registros[${index}].Companerismo = this.value"></td>
+          <td><input type="date" value="${r.Fecha || ''}" onchange="registros[${index}].Fecha = this.value"></td>
+          <td><input type="text" value="${r.Familia || ''}" onchange="registros[${index}].Familia = this.value"></td>
+          <td><input type="text" value="${r.Telefono || ''}" onchange="registros[${index}].Telefono = this.value"></td>
+          <td>
+            <select onchange="registros[${index}].Estado = this.value">
+              <option value="Activo" ${r.Estado === 'Activo' ? 'selected' : ''}>Activo</option>
+              <option value="Cancelado" ${r.Estado === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+              <option value="Descanso" ${r.Estado === 'Descanso' ? 'selected' : ''}>Descanso</option>
+            </select>
+          </td>
+          <td><button class="btn-peligro" onclick="eliminarRegistro(${index})">🗑️</button></td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      contenedor.innerHTML = html;
+    }
+
+    function agregarFilaCompanerismo() {
+      const nuevoID = companerismos.length > 0 ? Math.max(...companerismos.map(c => c.ID || 0)) + 1 : 1;
+      companerismos.push({
+        ID: nuevoID,
+        Nombre: '',
+        Misionero1: '',
+        Misionero2: '',
+        Misionero3: '',
+        Colonias: '',
+        Telefono: ''
+      });
+      renderizarTablaCompanerismos();
+    }
+
+    function agregarFilaRegistro() {
+      const nuevoID = registros.length > 0 ? Math.max(...registros.map(r => r.ID || 0)) + 1 : 1;
+      registros.push({
+        ID: nuevoID,
+        Companerismo: '',
+        Fecha: '',
+        Familia: '',
+        Telefono: '',
+        Estado: 'Activo'
+      });
+      renderizarTablaRegistros();
+    }
+
+    function eliminarCompanerismo(index) {
+      if (confirm('¿Eliminar este compañerismo?')) {
+        companerismos.splice(index, 1);
+        renderizarTablaCompanerismos();
+      }
+    }
+
+    function eliminarRegistro(index) {
+      if (confirm('¿Eliminar este registro?')) {
+        registros.splice(index, 1);
+        renderizarTablaRegistros();
+      }
+    }
+
+    async function guardarCompanerismos() {
+      try {
+        // Limpiar hoja y reescribir
+        await fetch(`${API_URL}?sheet=Companerismos&action=clear`, { method: 'POST' });
+        
+        for (let c of companerismos) {
+          await fetch(`${API_URL}?sheet=Companerismos&action=write`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(c)
+          });
+        }
+        mostrarMensaje('msg-companerismos', '✅ Compañerismos guardados correctamente', 'exito');
+      } catch (error) {
+        mostrarMensaje('msg-companerismos', 'Error al guardar: ' + error.message, 'error');
+      }
+    }
+
+    async function guardarRegistros() {
+      try {
+        await fetch(`${API_URL}?sheet=Registros&action=clear`, { method: 'POST' });
+        
+        for (let r of registros) {
+          await fetch(`${API_URL}?sheet=Registros&action=write`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(r)
+          });
+        }
+        mostrarMensaje('msg-registros', '✅ Registros guardados correctamente', 'exito');
+      } catch (error) {
+        mostrarMensaje('msg-registros', 'Error al guardar: ' + error.message, 'error');
+      }
+    }
+
+    function actualizarSelectCompanerismos() {
+      const select = document.getElementById('select-companerismo');
+      select.innerHTML = companerismos.map(c => 
+        `<option value="${c.Nombre}">${c.Nombre}</option>`
+      ).join('');
+    }
+
+    function descargarImagen() {
+      const companerismo = document.getElementById('select-companerismo').value;
+      if (!companerismo) {
+        alert('Selecciona un compañerismo primero');
+        return;
+      }
+      alert(`Descargando calendario de ${companerismo}...\n(Esta función se implementará en el siguiente paso)`);
+    }
+
+    function mostrarMensaje(id, texto, tipo) {
+      const msg = document.getElementById(id);
+      msg.textContent = texto;
+      msg.className = `mensaje ${tipo}`;
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 5000);
+    }
+  </script>
+</body>
+</html>
