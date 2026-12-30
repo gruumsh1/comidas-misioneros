@@ -156,25 +156,31 @@
       actualizarSelectCompanerismos();
     };
 
-    async function cargarCompanerismos() {
-      try {
-        const response = await fetch(`${API_URL}?sheet=Companerismos&action=read`);
-        companerismos = await response.json();
-        renderizarTablaCompanerismos();
-      } catch (error) {
-        mostrarMensaje('msg-companerismos', 'Error al cargar compañerismos: ' + error.message, 'error');
-      }
-    }
+  async function guardarCompanerismos(){
+  try{
+    const res = await fetch(`${API_URL}?sheet=Companerismos&action=saveAll`,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(companerismos)
+    });
+    const d = await res.json();
+    if(d.result==='success') mostrarMensaje('msg-companerismos','✅ Compañerismos guardados','exito');
+    else throw new Error(d.error||'Error');
+  }catch(err){ mostrarMensaje('msg-companerismos','Error: '+err.message,'error'); }
+}
 
-    async function cargarRegistros() {
-      try {
-        const response = await fetch(`${API_URL}?sheet=Registros&action=read`);
-        registros = await response.json();
-        renderizarTablaRegistros();
-      } catch (error) {
-        mostrarMensaje('msg-registros', 'Error al cargar registros: ' + error.message, 'error');
-      }
-    }
+async function guardarRegistros(){
+  try{
+    const res = await fetch(`${API_URL}?sheet=Registros&action=saveAll`,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(registros)
+    });
+    const d = await res.json();
+    if(d.result==='success') mostrarMensaje('msg-registros','✅ Registros guardados','exito');
+    else throw new Error(d.error||'Error');
+  }catch(err){ mostrarMensaje('msg-registros','Error: '+err.message,'error'); }
+}
 
     function renderizarTablaCompanerismos() {
       const contenedor = document.getElementById('tabla-companerismos');
