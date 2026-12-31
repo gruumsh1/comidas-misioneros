@@ -160,17 +160,17 @@
 
   <footer>Hecho con ❤️ para apoyar a los misioneros</footer>
 
-  <!-- Modal de contraseña -->
-  <div id="modal-admin" class="modal-overlay oculto" onclick="if(event.target===this)cerrarModal()">
-    <div class="modal">
-      <h3>🔒 Acceso al Panel de Administración</h3>
-      <p style="margin-bottom: 16px; color: #555;">Ingrese la contraseña para acceder:</p>
-      <input type="password" id="input-password" placeholder="Contraseña" onkeypress="if(event.key==='Enter') verificarPassword()">
-      <button class="ok" onclick="verificarPassword()">Ingresar</button>
-      <button class="cancel" onclick="cerrarModal()">Cancelar</button>
-      <p id="msg-password" class="msg oculto"></p>
-    </div>
+ <!-- Modal de contraseña (siempre oculto al cargar) -->
+<div id="modal-admin" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <h3>🔒 Acceso al Panel de Administración</h3>
+    <p style="margin-bottom: 16px; color: #555;">Ingrese la contraseña para acceder:</p>
+    <input type="password" id="input-password" placeholder="Contraseña" onkeypress="if(event.key==='Enter') verificarPassword()">
+    <button class="ok" onclick="verificarPassword()">Ingresar</button>
+    <button class="cancel" onclick="cerrarModal()">Cancelar</button>
+    <p id="msg-password" class="msg" style="display:none;"></p>
   </div>
+</div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzapQVqTZlrrVl0jEDhCUoBQLZaYCVnqYAx360xhFRsJspu8szVRP4vEqGPmDAW4bV4QQ/exec";
