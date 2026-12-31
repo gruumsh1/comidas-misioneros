@@ -288,7 +288,7 @@
     async function anotar(){
       const familia=document.getElementById("familia").value.trim();
       const tel=document.getElementById("telefono").value.trim();
-      const fecha=document.getElementById("fecha-sel").textContent;
+      const fecha=document.getElementById("fecha-sel").textContent.trim();
       const m=document.getElementById("msg-form");
       if(!familia){ m.textContent="❌ Escriba el nombre de la familia."; m.className="msg error"; return; }
       if(!/^\d{10}$/.test(tel)){ m.textContent="❌ El teléfono debe tener 10 dígitos."; m.className="msg error"; return; }
