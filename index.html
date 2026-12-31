@@ -18,12 +18,12 @@
     .nav-mes { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
     .nav-mes button { padding: 14px 20px; font-size: 18px; font-weight: 600; border: none; border-radius: 10px; background: #2563eb; color: white; cursor: pointer; }
     .nav-mes h2 { font-size: 24px; color: #1e3a5f; text-align: center; flex: 1; }
-    .dias-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+    .dias-head { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; margin-bottom: 6px; }
     .dias-head div { text-align: center; font-weight: 700; padding: 8px 0; background: #1e3a5f; color: white; border-radius: 6px; font-size: 15px; }
     #zona-captura { background: #fff; padding: 16px; border-radius: 12px; }
     #zona-captura .titulo-captura { font-size: 22px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; text-align: center; }
-    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .dia { border-radius: 10px; padding: 10px 6px; min-height: 92px; text-align: center; border: 2px solid transparent; font-size: 15px; }
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; }
+    .dia { border-radius: 10px; padding: 10px 6px; min-height: 92px; text-align: center; border: 2px solid transparent; font-size: 15px; overflow-wrap: anywhere; word-break: break-word; }
     .dia .num { font-size: 20px; font-weight: 700; }
     .dia .et { font-size: 13px; font-weight: 600; margin-top: 4px; }
     .dia .fam { font-size: 13px; font-weight: 600; margin-top: 6px; }
@@ -51,8 +51,33 @@
     .msg.exito { color: #155724; } .msg.error { color: #721c24; }
     .oculto { display: none; }
     .acciones-admin { margin-top: 20px; text-align: center; }
-    .acciones-admin button { padding: 16px 24px; font-size: 18px; font-weight: 700; border: none; border-radius: 10px; background: #1e3a5f; color: white; cursor: pointer; }
+    .acciones-admin button { padding: 16px 24px; font-size: 18px; font-weight: 700; border: none; border-radius: 10px; background: #1e3a5f; color: white; cursor: pointer; margin: 5px; }
     footer { text-align: center; margin-top: 28px; padding-top: 14px; border-top: 1px solid #ddd; color: #777; font-size: 15px; }
+    
+    /* Estilos del panel admin */
+    .panel-admin { background: white; padding: 20px; border-radius: 12px; margin-top: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .panel-admin h2 { font-size: 22px; color: #1e3a5f; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+    .panel-admin table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .panel-admin th, .panel-admin td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    .panel-admin th { background: #f3f4f6; font-weight: 600; font-size: 14px; }
+    .panel-admin td input, .panel-admin td select { width: 100%; padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; }
+    .btn-admin { padding: 10px 20px; font-size: 14px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; margin: 5px; }
+    .btn-primario { background: #2563eb; color: white; }
+    .btn-secundario { background: #6b7280; color: white; }
+    .btn-peligro { background: #dc2626; color: white; }
+    .acciones { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .mensaje { padding: 12px; border-radius: 6px; margin-top: 16px; font-size: 14px; }
+    .mensaje.exito { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+    .mensaje.error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    
+    /* Modal de contraseña */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .modal h3 { font-size: 22px; color: #1e3a5f; margin-bottom: 16px; }
+    .modal input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 16px; }
+    .modal button { width: 100%; padding: 14px; font-size: 18px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 8px; }
+    .modal .ok { background: #2563eb; color: white; }
+    .modal .cancel { background: #6b7280; color: white; }
   </style>
 </head>
 <body>
@@ -104,13 +129,52 @@
   </div>
 
   <div class="acciones-admin">
-    <button onclick="descargarImagen()">📷 Descargar imagen del calendario (para WhatsApp)</button>
+    <button onclick="descargarImagen()">📷 Descargar imagen del calendario</button>
+    <button onclick="mostrarModalAdmin()">⚙️ Panel de Administración</button>
+  </div>
+
+  <!-- Panel Admin (oculto por defecto) -->
+  <div id="panel-admin" class="panel-admin oculto">
+    <h2>⚙️ Panel de Administración</h2>
+    
+    <div style="margin-bottom: 24px;">
+      <h3 style="font-size: 18px; color: #1e3a5f; margin-bottom: 12px;">1. Compañerismos y Misioneros</h3>
+      <div id="tabla-companerismos" style="text-align: center; padding: 20px; color: #6b7280;">Cargando...</div>
+      <div class="acciones">
+        <button class="btn-admin btn-primario" onclick="agregarFilaCompanerismo()">➕ Agregar Compañerismo</button>
+        <button class="btn-admin btn-secundario" onclick="guardarCompanerismos()">💾 Guardar Cambios</button>
+      </div>
+      <div id="msg-companerismos" class="mensaje oculto"></div>
+    </div>
+
+    <div>
+      <h3 style="font-size: 18px; color: #1e3a5f; margin-bottom: 12px;">2. Registros de Comidas</h3>
+      <div id="tabla-registros" style="text-align: center; padding: 20px; color: #6b7280;">Cargando...</div>
+      <div class="acciones">
+        <button class="btn-admin btn-primario" onclick="agregarFilaRegistro()">➕ Agregar Registro</button>
+        <button class="btn-admin btn-secundario" onclick="guardarRegistros()">💾 Guardar Cambios</button>
+      </div>
+      <div id="msg-registros" class="mensaje oculto"></div>
+    </div>
   </div>
 
   <footer>Hecho con ❤️ para apoyar a los misioneros</footer>
 
+  <!-- Modal de contraseña -->
+  <div id="modal-admin" class="modal-overlay oculto">
+    <div class="modal">
+      <h3>🔒 Acceso al Panel de Administración</h3>
+      <p style="margin-bottom: 16px; color: #555;">Ingrese la contraseña para acceder:</p>
+      <input type="password" id="input-password" placeholder="Contraseña" onkeypress="if(event.key==='Enter') verificarPassword()">
+      <button class="ok" onclick="verificarPassword()">Ingresar</button>
+      <button class="cancel" onclick="cerrarModal()">Cancelar</button>
+      <p id="msg-password" class="msg oculto"></p>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzapQVqTZlrrVl0jEDhCUoBQLZaYCVnqYAx360xhFRsJspu8szVRP4vEqGPmDAW4bV4QQ/exec";
+    const PASSWORD_ADMIN = "alma13";
     let companerismos = [], registros = [];
     let hoy = new Date();
     let anio = hoy.getFullYear(), mes = hoy.getMonth();
@@ -129,7 +193,6 @@
       return s;
     }
 
-    // --- persistencia de estado en la URL ---
     function leerEstado(){
       const p=new URLSearchParams(location.search);
       if(p.get('c')) companerismoSel=p.get('c');
@@ -223,13 +286,156 @@
 
     function descargarImagen(){
       if(!companerismoSel){ alert("Elija un compañerismo primero."); return; }
-      const zona=document.getElementById("zona-captura");
-      html2canvas(zona,{backgroundColor:"#ffffff",scale:2}).then(canvas=>{
-        const a=document.createElement("a");
-        a.download="calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
-        a.href=canvas.toDataURL("image/png");
+      const original = document.getElementById("zona-captura");
+      const clon = original.cloneNode(true);
+      const cont = document.createElement("div");
+      cont.style.position = "fixed";
+      cont.style.left = "-10000px";
+      cont.style.top = "0";
+      cont.style.width = "760px";
+      cont.style.background = "#ffffff";
+      cont.style.padding = "20px";
+      cont.appendChild(clon);
+      document.body.appendChild(cont);
+      html2canvas(clon, { backgroundColor:"#ffffff", scale:2, width:760, windowWidth:760 }).then(canvas=>{
+        const a = document.createElement("a");
+        a.download = "calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
+        a.href = canvas.toDataURL("image/png");
         a.click();
+        document.body.removeChild(cont);
+      }).catch(err=>{
+        document.body.removeChild(cont);
+        alert("No se pudo generar la imagen: "+err.message);
       });
+    }
+
+    // --- Funciones del Panel Admin ---
+    function mostrarModalAdmin(){
+      document.getElementById("modal-admin").classList.remove("oculto");
+      document.getElementById("input-password").value = "";
+      document.getElementById("msg-password").classList.add("oculto");
+      document.getElementById("input-password").focus();
+    }
+
+    function cerrarModal(){
+      document.getElementById("modal-admin").classList.add("oculto");
+    }
+
+    function verificarPassword(){
+      const pass = document.getElementById("input-password").value;
+      const msg = document.getElementById("msg-password");
+      if(pass === PASSWORD_ADMIN){
+        document.getElementById("panel-admin").classList.remove("oculto");
+        cerrarModal();
+        cargarTablasAdmin();
+        document.getElementById("panel-admin").scrollIntoView({behavior:"smooth"});
+      } else {
+        msg.textContent = "❌ Contraseña incorrecta";
+        msg.className = "msg error";
+        msg.classList.remove("oculto");
+      }
+    }
+
+    async function cargarTablasAdmin(){
+      try{
+        const [c,r] = await Promise.all([
+          fetch(`${API_URL}?sheet=Companerismos&action=read`).then(x=>x.json()),
+          fetch(`${API_URL}?sheet=Registros&action=read`).then(x=>x.json())
+        ]);
+        companerismos = c; registros = r;
+        renderizarTablaCompanerismos();
+        renderizarTablaRegistros();
+      }catch(e){
+        console.error("Error cargando tablas admin:", e);
+      }
+    }
+
+    function renderizarTablaCompanerismos(){
+      const cont = document.getElementById('tabla-companerismos');
+      if(companerismos.length===0){ cont.innerHTML='<p>No hay compañerismos registrados.</p>'; return; }
+      let html='<table><thead><tr><th>ID</th><th>Nombre</th><th>Misionero 1</th><th>Misionero 2</th><th>Misionero 3</th><th>Colonias</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody>';
+      companerismos.forEach((c,i)=>{
+        html+=`<tr>
+          <td>${c.ID||''}</td>
+          <td><input type="text" value="${c.Nombre||''}" onchange="companerismos[${i}].Nombre=this.value"></td>
+          <td><input type="text" value="${c.Misionero1||''}" onchange="companerismos[${i}].Misionero1=this.value"></td>
+          <td><input type="text" value="${c.Misionero2||''}" onchange="companerismos[${i}].Misionero2=this.value"></td>
+          <td><input type="text" value="${c.Misionero3||''}" onchange="companerismos[${i}].Misionero3=this.value"></td>
+          <td><input type="text" value="${c.Colonias||''}" onchange="companerismos[${i}].Colonias=this.value"></td>
+          <td><input type="text" value="${c.Telefono||''}" onchange="companerismos[${i}].Telefono=this.value"></td>
+          <td><button class="btn-admin btn-peligro" onclick="eliminarCompanerismo(${i})">🗑️</button></td>
+        </tr>`;
+      });
+      html+='</tbody></table>';
+      cont.innerHTML=html;
+    }
+
+    function renderizarTablaRegistros(){
+      const cont = document.getElementById('tabla-registros');
+      if(registros.length===0){ cont.innerHTML='<p>No hay registros de comidas.</p>'; return; }
+      let html='<table><thead><tr><th>ID</th><th>Compañerismo</th><th>Fecha</th><th>Familia</th><th>Teléfono</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
+      registros.forEach((r,i)=>{
+        html+=`<tr>
+          <td>${r.ID||''}</td>
+          <td><input type="text" value="${r.Companerismo||''}" onchange="registros[${i}].Companerismo=this.value"></td>
+          <td><input type="date" value="${r.Fecha||''}" onchange="registros[${i}].Fecha=this.value"></td>
+          <td><input type="text" value="${r.Familia||''}" onchange="registros[${i}].Familia=this.value"></td>
+          <td><input type="text" value="${r.Telefono||''}" onchange="registros[${i}].Telefono=this.value"></td>
+          <td><select onchange="registros[${i}].Estado=this.value">
+            <option value="Activo" ${r.Estado==='Activo'?'selected':''}>Activo</option>
+            <option value="Cancelado" ${r.Estado==='Cancelado'?'selected':''}>Cancelado</option>
+            <option value="Descanso" ${r.Estado==='Descanso'?'selected':''}>Descanso</option>
+          </select></td>
+          <td><button class="btn-admin btn-peligro" onclick="eliminarRegistro(${i})">🗑️</button></td>
+        </tr>`;
+      });
+      html+='</tbody></table>';
+      cont.innerHTML=html;
+    }
+
+    function agregarFilaCompanerismo(){
+      const nuevoID=companerismos.length>0?Math.max(...companerismos.map(c=>c.ID||0))+1:1;
+      companerismos.push({ID:nuevoID,Nombre:'',Misionero1:'',Misionero2:'',Misionero3:'',Colonias:'',Telefono:''});
+      renderizarTablaCompanerismos();
+    }
+
+    function agregarFilaRegistro(){
+      const nuevoID=registros.length>0?Math.max(...registros.map(r=>r.ID||0))+1:1;
+      registros.push({ID:nuevoID,Companerismo:'',Fecha:'',Familia:'',Telefono:'',Estado:'Activo'});
+      renderizarTablaRegistros();
+    }
+
+    function eliminarCompanerismo(i){ if(confirm('¿Eliminar este compañerismo?')){ companerismos.splice(i,1); renderizarTablaCompanerismos(); } }
+    function eliminarRegistro(i){ if(confirm('¿Eliminar este registro?')){ registros.splice(i,1); renderizarTablaRegistros(); } }
+
+    async function guardarCompanerismos(){
+      try{
+        const res=await fetch(`${API_URL}?sheet=Companerismos&action=saveAll`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(companerismos)});
+        const d=await res.json();
+        if(d.result==='success'){
+          const m=document.getElementById('msg-companerismos');
+          m.textContent='✅ Compañerismos guardados'; m.className='mensaje exito'; m.classList.remove('oculto');
+          setTimeout(()=>m.classList.add('oculto'),5000);
+        } else throw new Error(d.error||'Error');
+      }catch(err){
+        const m=document.getElementById('msg-companerismos');
+        m.textContent='Error al guardar: '+err.message; m.className='mensaje error'; m.classList.remove('oculto');
+      }
+    }
+
+    async function guardarRegistros(){
+      try{
+        const res=await fetch(`${API_URL}?sheet=Registros&action=saveAll`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(registros)});
+        const d=await res.json();
+        if(d.result==='success'){
+          const m=document.getElementById('msg-registros');
+          m.textContent='✅ Registros guardados'; m.className='mensaje exito'; m.classList.remove('oculto');
+          setTimeout(()=>m.classList.add('oculto'),5000);
+        } else throw new Error(d.error||'Error');
+      }catch(err){
+        const m=document.getElementById('msg-registros');
+        m.textContent='Error al guardar: '+err.message; m.className='mensaje error'; m.classList.remove('oculto');
+      }
     }
 
     init();
