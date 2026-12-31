@@ -370,25 +370,28 @@
       }catch(e){ console.error("Error cargando admin:",e); }
     }
 
-    function renderizarTablaCompanerismos(){
-      const cont=document.getElementById('tabla-companerismos');
-      if(companerismos.length===0){ cont.innerHTML='<p>No hay compañerismos registrados.</p>'; return; }
-      let html='<table><thead><tr><th>ID</th><th>Nombre</th><th>Misionero 1</th><th>Misionero 2</th><th>Misionero 3</th><th>Colonias</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody>';
-      companerismos.forEach((c,i)=>{
-        html+=`<tr>
-          <td>${c.ID||''}</td>
-          <td><input type="text" value="${c.Nombre||''}" onchange="companerismos[${i}].Nombre=this.value"></td>
-          <td><input type="text" value="${c.Misionero1||''}" onchange="companerismos[${i}].Misionero1=this.value"></td>
-          <td><input type="text" value="${c.Misionero2||''}" onchange="companerismos[${i}].Misionero2=this.value"></td>
-          <td><input type="text" value="${c.Misionero3||''}" onchange="companerismos[${i}].Misionero3=this.value"></td>
-          <td><input type="text" value="${c.Colonias||''}" onchange="companerismos[${i}].Colonias=this.value"></td>
-          <td><input type="text" value="${c.Telefono||''}" onchange="companerismos[${i}].Telefono=this.value"></td>
-          <td><button class="btn-admin btn-peligro" onclick="eliminarCompanerismo(${i})">🗑️</button></td>
-        </tr>`;
-      });
-      html+='</tbody></table>';
-      cont.innerHTML=html;
-    }
+    function renderizarTablaRegistros(){
+  const cont=document.getElementById('tabla-registros');
+  if(registros.length===0){ cont.innerHTML='<p>No hay registros de comidas.</p>'; return; }
+  let html='<table><thead><tr><th>ID</th><th>Compañerismo</th><th>Fecha</th><th>Familia</th><th>Teléfono</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
+  registros.forEach((r,i)=>{
+    html+=`<tr>
+      <td>${r.ID||''}</td>
+      <td><input type="text" value="${r.Companerismo||''}" onchange="registros[${i}].Companerismo=this.value"></td>
+      <td><input type="date" value="${normFecha(r.Fecha)||''}" onchange="registros[${i}].Fecha=this.value"></td>
+      <td><input type="text" value="${r.Familia||''}" onchange="registros[${i}].Familia=this.value"></td>
+      <td><input type="text" value="${r.Telefono||''}" onchange="registros[${i}].Telefono=this.value"></td>
+      <td><select onchange="registros[${i}].Estado=this.value">
+        <option value="Activo" ${r.Estado==='Activo'?'selected':''}>Activo</option>
+        <option value="Cancelado" ${r.Estado==='Cancelado'?'selected':''}>Cancelado</option>
+        <option value="Descanso" ${r.Estado==='Descanso'?'selected':''}>Descanso</option>
+      </select></td>
+      <td><button class="btn-admin btn-peligro" onclick="eliminarRegistro(${i})">🗑️</button></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  cont.innerHTML=html;
+}
 
     function renderizarTablaRegistros(){
       const cont=document.getElementById('tabla-registros');
