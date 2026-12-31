@@ -49,14 +49,15 @@
     .form .cancel { background: #6c757d; color: white; }
     .msg { margin-top: 14px; font-size: 18px; font-weight: 600; text-align: center; }
     .msg.exito { color: #155724; } .msg.error { color: #721c24; }
-    .oculto { display: none; }
+    .oculto { display: none !important; }
     .acciones-admin { margin-top: 20px; text-align: center; }
     .acciones-admin button { padding: 16px 24px; font-size: 18px; font-weight: 700; border: none; border-radius: 10px; background: #1e3a5f; color: white; cursor: pointer; margin: 5px; }
     footer { text-align: center; margin-top: 28px; padding-top: 14px; border-top: 1px solid #ddd; color: #777; font-size: 15px; }
-    
-    /* Estilos del panel admin */
+
+    /* Panel admin */
     .panel-admin { background: white; padding: 20px; border-radius: 12px; margin-top: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     .panel-admin h2 { font-size: 22px; color: #1e3a5f; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+    .panel-admin h3 { font-size: 18px; color: #1e3a5f; margin-bottom: 12px; }
     .panel-admin table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
     .panel-admin th, .panel-admin td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
     .panel-admin th { background: #f3f4f6; font-weight: 600; font-size: 14px; }
@@ -69,15 +70,16 @@
     .mensaje { padding: 12px; border-radius: 6px; margin-top: 16px; font-size: 14px; }
     .mensaje.exito { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
     .mensaje.error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
-    
-    /* Modal de contraseña */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+    /* Modal contraseña */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+    .modal { background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; box-shadow: 0 8px 24px rgba(0,0,0,0.2); position: relative; }
     .modal h3 { font-size: 22px; color: #1e3a5f; margin-bottom: 16px; }
     .modal input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 16px; }
     .modal button { width: 100%; padding: 14px; font-size: 18px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 8px; }
     .modal .ok { background: #2563eb; color: white; }
     .modal .cancel { background: #6b7280; color: white; }
+    .modal .cerrar-x { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 22px; cursor: pointer; color: #666; width: auto; padding: 0; }
   </style>
 </head>
 <body>
@@ -133,12 +135,12 @@
     <button onclick="mostrarModalAdmin()">⚙️ Panel de Administración</button>
   </div>
 
-  <!-- Panel Admin (oculto por defecto) -->
+  <!-- Panel Admin (oculto hasta contraseña correcta) -->
   <div id="panel-admin" class="panel-admin oculto">
     <h2>⚙️ Panel de Administración</h2>
-    
+
     <div style="margin-bottom: 24px;">
-      <h3 style="font-size: 18px; color: #1e3a5f; margin-bottom: 12px;">1. Compañerismos y Misioneros</h3>
+      <h3>1. Compañerismos y Misioneros</h3>
       <div id="tabla-companerismos" style="text-align: center; padding: 20px; color: #6b7280;">Cargando...</div>
       <div class="acciones">
         <button class="btn-admin btn-primario" onclick="agregarFilaCompanerismo()">➕ Agregar Compañerismo</button>
@@ -148,7 +150,7 @@
     </div>
 
     <div>
-      <h3 style="font-size: 18px; color: #1e3a5f; margin-bottom: 12px;">2. Registros de Comidas</h3>
+      <h3>2. Registros de Comidas</h3>
       <div id="tabla-registros" style="text-align: center; padding: 20px; color: #6b7280;">Cargando...</div>
       <div class="acciones">
         <button class="btn-admin btn-primario" onclick="agregarFilaRegistro()">➕ Agregar Registro</button>
@@ -160,17 +162,18 @@
 
   <footer>Hecho con ❤️ para apoyar a los misioneros</footer>
 
- <!-- Modal de contraseña (siempre oculto al cargar) -->
-<div id="modal-admin" class="modal-overlay" style="display:none;">
-  <div class="modal">
-    <h3>🔒 Acceso al Panel de Administración</h3>
-    <p style="margin-bottom: 16px; color: #555;">Ingrese la contraseña para acceder:</p>
-    <input type="password" id="input-password" placeholder="Contraseña" onkeypress="if(event.key==='Enter') verificarPassword()">
-    <button class="ok" onclick="verificarPassword()">Ingresar</button>
-    <button class="cancel" onclick="cerrarModal()">Cancelar</button>
-    <p id="msg-password" class="msg" style="display:none;"></p>
+  <!-- Modal contraseña: SIEMPRE oculto al cargar (display:none inline) -->
+  <div id="modal-admin" class="modal-overlay" style="display:none;">
+    <div class="modal">
+      <button class="cerrar-x" onclick="cerrarModal()">✕</button>
+      <h3>🔒 Acceso al Panel de Administración</h3>
+      <p style="margin-bottom: 16px; color: #555;">Ingrese la contraseña para acceder:</p>
+      <input type="password" id="input-password" placeholder="Contraseña" onkeypress="if(event.key==='Enter') verificarPassword()">
+      <button class="ok" onclick="verificarPassword()">Ingresar</button>
+      <button class="cancel" onclick="cerrarModal()">Cancelar</button>
+      <p id="msg-password" class="msg" style="display:none;"></p>
+    </div>
   </div>
-</div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzapQVqTZlrrVl0jEDhCUoBQLZaYCVnqYAx360xhFRsJspu8szVRP4vEqGPmDAW4bV4QQ/exec";
@@ -286,21 +289,21 @@
 
     function descargarImagen(){
       if(!companerismoSel){ alert("Elija un compañerismo primero."); return; }
-      const original = document.getElementById("zona-captura");
-      const clon = original.cloneNode(true);
-      const cont = document.createElement("div");
-      cont.style.position = "fixed";
-      cont.style.left = "-10000px";
-      cont.style.top = "0";
-      cont.style.width = "760px";
-      cont.style.background = "#ffffff";
-      cont.style.padding = "20px";
+      const original=document.getElementById("zona-captura");
+      const clon=original.cloneNode(true);
+      const cont=document.createElement("div");
+      cont.style.position="fixed";
+      cont.style.left="-10000px";
+      cont.style.top="0";
+      cont.style.width="760px";
+      cont.style.background="#ffffff";
+      cont.style.padding="20px";
       cont.appendChild(clon);
       document.body.appendChild(cont);
-      html2canvas(clon, { backgroundColor:"#ffffff", scale:2, width:760, windowWidth:760 }).then(canvas=>{
-        const a = document.createElement("a");
-        a.download = "calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
-        a.href = canvas.toDataURL("image/png");
+      html2canvas(clon,{backgroundColor:"#ffffff",scale:2,width:760,windowWidth:760}).then(canvas=>{
+        const a=document.createElement("a");
+        a.download="calendario-"+companerismoSel.replace(/\s+/g,"_")+"-"+anio+"-"+pad(mes+1)+".png";
+        a.href=canvas.toDataURL("image/png");
         a.click();
         document.body.removeChild(cont);
       }).catch(err=>{
@@ -309,49 +312,49 @@
       });
     }
 
-    // --- Funciones del Panel Admin ---
+    /* ---------- MODAL + ADMIN ---------- */
     function mostrarModalAdmin(){
-      document.getElementById("modal-admin").classList.remove("oculto");
-      document.getElementById("input-password").value = "";
-      document.getElementById("msg-password").classList.add("oculto");
+      document.getElementById("modal-admin").style.display="flex";
+      document.getElementById("input-password").value="";
+      document.getElementById("msg-password").style.display="none";
       document.getElementById("input-password").focus();
     }
-
     function cerrarModal(){
-      document.getElementById("modal-admin").classList.add("oculto");
+      document.getElementById("modal-admin").style.display="none";
     }
-
     function verificarPassword(){
-      const pass = document.getElementById("input-password").value;
-      const msg = document.getElementById("msg-password");
-      if(pass === PASSWORD_ADMIN){
+      const pass=document.getElementById("input-password").value;
+      const msg=document.getElementById("msg-password");
+      if(pass===PASSWORD_ADMIN){
         document.getElementById("panel-admin").classList.remove("oculto");
         cerrarModal();
         cargarTablasAdmin();
-        document.getElementById("panel-admin").scrollIntoView({behavior:"smooth"});
+        setTimeout(()=>{ document.getElementById("panel-admin").scrollIntoView({behavior:"smooth"}); },100);
       } else {
-        msg.textContent = "❌ Contraseña incorrecta";
-        msg.className = "msg error";
-        msg.classList.remove("oculto");
+        msg.textContent="❌ Contraseña incorrecta";
+        msg.style.display="block";
+        msg.className="msg error";
       }
     }
+    // Cerrar al hacer clic fuera del cuadro
+    document.getElementById("modal-admin").addEventListener("click", function(ev){
+      if(ev.target===this) cerrarModal();
+    });
 
     async function cargarTablasAdmin(){
       try{
-        const [c,r] = await Promise.all([
+        const [c,r]=await Promise.all([
           fetch(`${API_URL}?sheet=Companerismos&action=read`).then(x=>x.json()),
           fetch(`${API_URL}?sheet=Registros&action=read`).then(x=>x.json())
         ]);
-        companerismos = c; registros = r;
+        companerismos=c; registros=r;
         renderizarTablaCompanerismos();
         renderizarTablaRegistros();
-      }catch(e){
-        console.error("Error cargando tablas admin:", e);
-      }
+      }catch(e){ console.error("Error cargando admin:",e); }
     }
 
     function renderizarTablaCompanerismos(){
-      const cont = document.getElementById('tabla-companerismos');
+      const cont=document.getElementById('tabla-companerismos');
       if(companerismos.length===0){ cont.innerHTML='<p>No hay compañerismos registrados.</p>'; return; }
       let html='<table><thead><tr><th>ID</th><th>Nombre</th><th>Misionero 1</th><th>Misionero 2</th><th>Misionero 3</th><th>Colonias</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody>';
       companerismos.forEach((c,i)=>{
@@ -371,7 +374,7 @@
     }
 
     function renderizarTablaRegistros(){
-      const cont = document.getElementById('tabla-registros');
+      const cont=document.getElementById('tabla-registros');
       if(registros.length===0){ cont.innerHTML='<p>No hay registros de comidas.</p>'; return; }
       let html='<table><thead><tr><th>ID</th><th>Compañerismo</th><th>Fecha</th><th>Familia</th><th>Teléfono</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
       registros.forEach((r,i)=>{
@@ -398,13 +401,11 @@
       companerismos.push({ID:nuevoID,Nombre:'',Misionero1:'',Misionero2:'',Misionero3:'',Colonias:'',Telefono:''});
       renderizarTablaCompanerismos();
     }
-
     function agregarFilaRegistro(){
       const nuevoID=registros.length>0?Math.max(...registros.map(r=>r.ID||0))+1:1;
       registros.push({ID:nuevoID,Companerismo:'',Fecha:'',Familia:'',Telefono:'',Estado:'Activo'});
       renderizarTablaRegistros();
     }
-
     function eliminarCompanerismo(i){ if(confirm('¿Eliminar este compañerismo?')){ companerismos.splice(i,1); renderizarTablaCompanerismos(); } }
     function eliminarRegistro(i){ if(confirm('¿Eliminar este registro?')){ registros.splice(i,1); renderizarTablaRegistros(); } }
 
@@ -422,7 +423,6 @@
         m.textContent='Error al guardar: '+err.message; m.className='mensaje error'; m.classList.remove('oculto');
       }
     }
-
     async function guardarRegistros(){
       try{
         const res=await fetch(`${API_URL}?sheet=Registros&action=saveAll`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(registros)});
