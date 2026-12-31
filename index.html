@@ -22,6 +22,9 @@
     .dias-head div { text-align: center; font-weight: 700; padding: 8px 0; background: #1e3a5f; color: white; border-radius: 6px; font-size: 15px; }
     #zona-captura { background: #fff; padding: 16px; border-radius: 12px; }
     #zona-captura .titulo-captura { font-size: 22px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; text-align: center; }
+    .info-mision { font-size: 15px; color: #334155; text-align: center; margin-bottom: 12px; line-height: 1.4; }
+    .info-mision strong { color: #1e3a5f; }
+    .info-mision .sep { color: #cbd5e1; margin: 0 6px; }
     .cal { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; }
     .dia { border-radius: 10px; padding: 10px 6px; min-height: 92px; text-align: center; border: 2px solid transparent; font-size: 15px; overflow-wrap: anywhere; word-break: break-word; }
     .dia .num { font-size: 20px; font-weight: 700; }
@@ -105,6 +108,7 @@
 
   <div id="zona-captura">
     <div class="titulo-captura" id="titulo-captura"></div>
+    <div class="info-mision" id="info-mision"></div>
     <div class="dias-head">
       <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
     </div>
@@ -230,6 +234,20 @@
     function render(){
       document.getElementById("titulo-mes").textContent=MESES[mes]+" "+anio;
       document.getElementById("titulo-captura").textContent=MESES[mes]+" "+anio+" · "+(companerismoSel||"");
+
+      // --- Info de misioneros y colonias ---
+      const comp = companerismos.find(x=>String(x.Nombre)===String(companerismoSel));
+      const info = document.getElementById("info-mision");
+      if(comp){
+        const misiones = [comp.Misionero1, comp.Misionero2, comp.Misionero3].filter(m=>m && String(m).trim()!=="");
+        let partes = [];
+        if(misiones.length) partes.push("<strong>👨‍👨‍👦 Misioneros:</strong> "+misiones.join(" <span class='sep'>·</span> "));
+        if(comp.Colonias && String(comp.Colonias).trim()!=="") partes.push("<strong>📍 Colonias:</strong> "+comp.Colonias);
+        info.innerHTML = partes.join("<br>");
+      } else {
+        info.innerHTML = "";
+      }
+
       const map={};
       registros.forEach(r=>{
         if(String(r.Companerismo)===String(companerismoSel) && String(r.Estado).trim()==="Activo"){ map[normFecha(r.Fecha)]=r; }
@@ -336,7 +354,6 @@
         msg.className="msg error";
       }
     }
-    // Cerrar al hacer clic fuera del cuadro
     document.getElementById("modal-admin").addEventListener("click", function(ev){
       if(ev.target===this) cerrarModal();
     });
