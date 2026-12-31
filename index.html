@@ -58,10 +58,10 @@
     footer { text-align: center; margin-top: 28px; padding-top: 14px; border-top: 1px solid #ddd; color: #777; font-size: 15px; }
 
     /* Panel admin */
-    .panel-admin { background: white; padding: 20px; border-radius: 12px; margin-top: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .panel-admin { background: white; padding: 20px; border-radius: 12px; margin-top: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow-x: auto; }
     .panel-admin h2 { font-size: 22px; color: #1e3a5f; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
     .panel-admin h3 { font-size: 18px; color: #1e3a5f; margin-bottom: 12px; }
-    .panel-admin table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .panel-admin table { width: 100%; border-collapse: collapse; margin-bottom: 16px; min-width: 1100px; }
     .panel-admin th, .panel-admin td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
     .panel-admin th { background: #f3f4f6; font-weight: 600; font-size: 14px; }
     .panel-admin td input, .panel-admin td select { width: 100%; padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; }
@@ -370,28 +370,25 @@
       }catch(e){ console.error("Error cargando admin:",e); }
     }
 
-    function renderizarTablaRegistros(){
-  const cont=document.getElementById('tabla-registros');
-  if(registros.length===0){ cont.innerHTML='<p>No hay registros de comidas.</p>'; return; }
-  let html='<table><thead><tr><th>ID</th><th>Compañerismo</th><th>Fecha</th><th>Familia</th><th>Teléfono</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
-  registros.forEach((r,i)=>{
-    html+=`<tr>
-      <td>${r.ID||''}</td>
-      <td><input type="text" value="${r.Companerismo||''}" onchange="registros[${i}].Companerismo=this.value"></td>
-      <td><input type="date" value="${normFecha(r.Fecha)||''}" onchange="registros[${i}].Fecha=this.value"></td>
-      <td><input type="text" value="${r.Familia||''}" onchange="registros[${i}].Familia=this.value"></td>
-      <td><input type="text" value="${r.Telefono||''}" onchange="registros[${i}].Telefono=this.value"></td>
-      <td><select onchange="registros[${i}].Estado=this.value">
-        <option value="Activo" ${r.Estado==='Activo'?'selected':''}>Activo</option>
-        <option value="Cancelado" ${r.Estado==='Cancelado'?'selected':''}>Cancelado</option>
-        <option value="Descanso" ${r.Estado==='Descanso'?'selected':''}>Descanso</option>
-      </select></td>
-      <td><button class="btn-admin btn-peligro" onclick="eliminarRegistro(${i})">🗑️</button></td>
-    </tr>`;
-  });
-  html+='</tbody></table>';
-  cont.innerHTML=html;
-}
+    function renderizarTablaCompanerismos(){
+      const cont=document.getElementById('tabla-companerismos');
+      if(companerismos.length===0){ cont.innerHTML='<p>No hay compañerismos registrados.</p>'; return; }
+      let html='<table><thead><tr><th>ID</th><th>Nombre</th><th>Misionero 1</th><th>Misionero 2</th><th>Misionero 3</th><th>Colonias</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody>';
+      companerismos.forEach((c,i)=>{
+        html+=`<tr>
+          <td>${c.ID||''}</td>
+          <td><input type="text" value="${c.Nombre||''}" onchange="companerismos[${i}].Nombre=this.value"></td>
+          <td><input type="text" value="${c.Misionero1||''}" onchange="companerismos[${i}].Misionero1=this.value"></td>
+          <td><input type="text" value="${c.Misionero2||''}" onchange="companerismos[${i}].Misionero2=this.value"></td>
+          <td><input type="text" value="${c.Misionero3||''}" onchange="companerismos[${i}].Misionero3=this.value"></td>
+          <td><input type="text" value="${c.Colonias||''}" onchange="companerismos[${i}].Colonias=this.value"></td>
+          <td><input type="text" value="${c.Telefono||''}" onchange="companerismos[${i}].Telefono=this.value"></td>
+          <td><button class="btn-admin btn-peligro" onclick="eliminarCompanerismo(${i})">🗑️</button></td>
+        </tr>`;
+      });
+      html+='</tbody></table>';
+      cont.innerHTML=html;
+    }
 
     function renderizarTablaRegistros(){
       const cont=document.getElementById('tabla-registros');
@@ -401,7 +398,7 @@
         html+=`<tr>
           <td>${r.ID||''}</td>
           <td><input type="text" value="${r.Companerismo||''}" onchange="registros[${i}].Companerismo=this.value"></td>
-          <td><input type="date" value="${r.Fecha||''}" onchange="registros[${i}].Fecha=this.value"></td>
+          <td><input type="date" value="${normFecha(r.Fecha)||''}" onchange="registros[${i}].Fecha=this.value"></td>
           <td><input type="text" value="${r.Familia||''}" onchange="registros[${i}].Familia=this.value"></td>
           <td><input type="text" value="${r.Telefono||''}" onchange="registros[${i}].Telefono=this.value"></td>
           <td><select onchange="registros[${i}].Estado=this.value">
